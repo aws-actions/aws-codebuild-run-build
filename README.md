@@ -235,9 +235,17 @@ the only CodeBuild Run input you need to provide is the project name.
     aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
     aws-region: us-east-2
 - name: Run CodeBuild
+  id: codebuild
   uses: aws-actions/aws-codebuild-run-build@v1
   with:
     project-name: CodeBuildProjectName
+- name: Record the CodeBuild build ID
+  if: ${{ !cancelled() && steps.codebuild.outputs.aws-build-id != '' }}
+  shell: bash
+  env:
+    BUILD_ID: ${{ steps.codebuild.outputs.aws-build-id }}
+  run: |
+    printf 'CodeBuild build ID: `%s`\n' "$BUILD_ID" >> "$GITHUB_STEP_SUMMARY"
 ```
 
 If you reuse a project in multiple jobs or repositories,
